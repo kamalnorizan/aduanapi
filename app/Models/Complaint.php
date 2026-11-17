@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\ComplaintFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+#[Fillable(['user_id', 'category_id', 'title', 'description', 'location', 'status'])]
+class Complaint extends Model
+{
+    /** @use HasFactory<ComplaintFactory> */
+    use HasFactory, SoftDeletes;
+
+    /**
+     * Get the user who submitted the complaint.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the category the complaint is filed under.
+     *
+     * @return BelongsTo<Category, $this>
+     */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * Get the responses to the complaint.
+     *
+     * @return HasMany<ComplaintResponse, $this>
+     */
+    public function responses(): HasMany
+    {
+        return $this->hasMany(ComplaintResponse::class);
+    }
+
+    /**
+     * Get the images attached to the complaint.
+     *
+     * @return HasMany<ComplaintImage, $this>
+     */
+    public function images(): HasMany
+    {
+        return $this->hasMany(ComplaintImage::class);
+    }
+}
