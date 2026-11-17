@@ -2,7 +2,10 @@
 
 use App\Http\Controllers\Admin\AuthenticatedSessionController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ComplaintController;
+use App\Http\Controllers\Admin\ComplaintImageController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +28,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('dashboard', DashboardController::class)->name('dashboard');
 
             Route::resource('categories', CategoryController::class)->except('show');
+            Route::resource('complaints', ComplaintController::class);
+            Route::scopeBindings()->group(function () {
+                Route::post('complaints/{complaint}/images', [ComplaintImageController::class, 'store'])->name('complaints.images.store');
+                Route::get('complaints/{complaint}/images/{image}', [ComplaintImageController::class, 'show'])->name('complaints.images.show');
+                Route::delete('complaints/{complaint}/images/{image}', [ComplaintImageController::class, 'destroy'])->name('complaints.images.destroy');
+            });
+
+            Route::put('users/{user}/password', [UserController::class, 'updatePassword'])->name('users.password.update');
+            Route::patch('users/{user}/restore', [UserController::class, 'restore'])->name('users.restore');
+            Route::resource('users', UserController::class);
         });
     });
 });

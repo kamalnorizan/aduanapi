@@ -61,19 +61,19 @@ class CategoryController extends Controller
     /**
      * Show the form for editing a category.
      */
-    public function edit(string $category): View
+    public function edit(Category $category): View
     {
         return view('admin.categories.edit', [
-            'category' => Category::findOrFail($category),
+            'category' => $category,
         ]);
     }
 
     /**
      * Update a category.
      */
-    public function update(UpdateCategoryRequest $request, string $category): RedirectResponse
+    public function update(UpdateCategoryRequest $request, Category $category): RedirectResponse
     {
-        Category::findOrFail($category)->update($request->validated());
+        $category->update($request->validated());
 
         return redirect()
             ->route('admin.categories.index')
@@ -83,10 +83,8 @@ class CategoryController extends Controller
     /**
      * Soft delete a category that has no active complaints.
      */
-    public function destroy(string $category): RedirectResponse
+    public function destroy(Category $category): RedirectResponse
     {
-        $category = Category::findOrFail($category);
-
         if ($category->complaints()->exists()) {
             return redirect()
                 ->route('admin.categories.index')

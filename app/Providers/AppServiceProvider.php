@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\UserRole;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -24,6 +25,6 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapFive();
 
-        Gate::define('access-admin-panel', fn (User $user): bool => $user->role === 'admin');
+        Gate::define('access-admin-panel', fn (User $user): bool => $user->role === UserRole::Admin->value);
     }
 }

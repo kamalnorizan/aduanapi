@@ -104,14 +104,4 @@
             @endif
         @endif
     </div>
-
-    <script>
-        document.querySelectorAll('form[data-confirm-message]').forEach(function (form) {
-            form.addEventListener('submit', function (event) {
-                if (! window.confirm(form.dataset.confirmMessage)) {
-                    event.preventDefault();
-                }
-            });
-        });
-    </script>
 @endsection

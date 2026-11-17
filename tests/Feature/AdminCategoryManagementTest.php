@@ -152,7 +152,7 @@ test('an admin can view the edit form with the current values', function () {
     $category = Category::factory()->create(['name' => 'Jalan Raya']);
 
     $this->actingAs(categoryAdmin())
-        ->get("/admin/categories/{$category->id}/edit")
+        ->get("/admin/categories/{$category->uuid}/edit")
         ->assertOk()
         ->assertViewIs('admin.categories.edit')
         ->assertSee('value="Jalan Raya"', false);
@@ -162,7 +162,7 @@ test('an admin can update a category', function () {
     $category = Category::factory()->create(['name' => 'Jalan Raya', 'description' => 'Lama']);
 
     $this->actingAs(categoryAdmin())
-        ->put("/admin/categories/{$category->id}", ['name' => 'Jalan dan Lorong', 'description' => 'Baharu'])
+        ->put("/admin/categories/{$category->uuid}", ['name' => 'Jalan dan Lorong', 'description' => 'Baharu'])
         ->assertRedirect('/admin/categories')
         ->assertSessionHas('success', 'Kategori berjaya dikemaskini.');
 
@@ -177,7 +177,7 @@ test('a category can be updated while keeping its own name', function () {
     $category = Category::factory()->create(['name' => 'Jalan Raya']);
 
     $this->actingAs(categoryAdmin())
-        ->put("/admin/categories/{$category->id}", ['name' => 'Jalan Raya', 'description' => 'Baharu'])
+        ->put("/admin/categories/{$category->uuid}", ['name' => 'Jalan Raya', 'description' => 'Baharu'])
         ->assertSessionHasNoErrors();
 
     $this->assertDatabaseHas('categories', ['id' => $category->id, 'description' => 'Baharu']);
@@ -188,7 +188,7 @@ test('a category cannot be renamed to the name of another category', function ()
     $category = Category::factory()->create(['name' => 'Jalan Raya']);
 
     $this->actingAs(categoryAdmin())
-        ->put("/admin/categories/{$category->id}", ['name' => 'Lampu Jalan'])
+        ->put("/admin/categories/{$category->uuid}", ['name' => 'Lampu Jalan'])
         ->assertSessionHasErrors('name');
 
     $this->assertDatabaseHas('categories', ['id' => $category->id, 'name' => 'Jalan Raya']);
@@ -199,15 +199,15 @@ test('editing or updating a soft deleted category returns 404', function () {
     $category->delete();
     $admin = categoryAdmin();
 
-    $this->actingAs($admin)->get("/admin/categories/{$category->id}/edit")->assertNotFound();
-    $this->actingAs($admin)->put("/admin/categories/{$category->id}", ['name' => 'Nama Baharu'])->assertNotFound();
+    $this->actingAs($admin)->get("/admin/categories/{$category->uuid}/edit")->assertNotFound();
+    $this->actingAs($admin)->put("/admin/categories/{$category->uuid}", ['name' => 'Nama Baharu'])->assertNotFound();
 });
 
 test('an admin can soft delete a category without complaints', function () {
     $category = Category::factory()->create();
 
     $this->actingAs(categoryAdmin())
-        ->delete("/admin/categories/{$category->id}")
+        ->delete("/admin/categories/{$category->uuid}")
         ->assertRedirect('/admin/categories')
         ->assertSessionHas('success', 'Kategori berjaya dipadam.');
 
@@ -219,7 +219,7 @@ test('a category with active complaints cannot be deleted', function () {
     Complaint::factory()->for($category)->create();
 
     $this->actingAs(categoryAdmin())
-        ->delete("/admin/categories/{$category->id}")
+        ->delete("/admin/categories/{$category->uuid}")
         ->assertRedirect('/admin/categories')
         ->assertSessionHas('error', 'Kategori "Jalan Raya" tidak boleh dipadam kerana masih mempunyai aduan aktif.');
 
@@ -231,7 +231,7 @@ test('a category whose complaints are all soft deleted can be deleted', function
     Complaint::factory()->for($category)->create()->delete();
 
     $this->actingAs(categoryAdmin())
-        ->delete("/admin/categories/{$category->id}")
+        ->delete("/admin/categories/{$category->uuid}")
         ->assertSessionHas('success');
 
     $this->assertSoftDeleted($category);
@@ -240,7 +240,7 @@ test('a category whose complaints are all soft deleted can be deleted', function
 test('a guest is redirected to the login page from every category route', function (string $method, string $uri) {
     $category = Category::factory()->create();
 
-    $this->{$method}(str_replace('{id}', (string) $category->id, $uri))
+    $this->{$method}(str_replace('{id}', $category->uuid, $uri))
         ->assertRedirect('/admin/login');
 
     $this->assertNotSoftDeleted($category);
@@ -251,7 +251,7 @@ test('a regular user receives 403 from every category route', function (string $
     $user = User::factory()->create(['role' => 'user']);
 
     $this->actingAs($user)
-        ->{$method}(str_replace('{id}', (string) $category->id, $uri), ['name' => 'Diubah'])
+        ->{$method}(str_replace('{id}', $category->uuid, $uri), ['name' => 'Diubah'])
         ->assertForbidden();
 
     $this->assertDatabaseHas('categories', ['id' => $category->id, 'name' => 'Jalan Raya', 'deleted_at' => null]);

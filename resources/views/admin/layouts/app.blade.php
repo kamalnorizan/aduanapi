@@ -104,22 +104,20 @@
                             Dashboard
                         </a>
 
-                        <span class="nav-link disabled" aria-disabled="true">
+                        <a href="{{ route('admin.users.index') }}" @class(['nav-link', 'active' => request()->routeIs('admin.users.*')]) @if (request()->routeIs('admin.users.*')) aria-current="page" @endif>
                             <i class="bi bi-people"></i>
                             Pengguna
-                            <span class="badge rounded-pill text-bg-secondary ms-auto fw-normal">Akan datang</span>
-                        </span>
+                        </a>
 
                         <a href="{{ route('admin.categories.index') }}" @class(['nav-link', 'active' => request()->routeIs('admin.categories.*')]) @if (request()->routeIs('admin.categories.*')) aria-current="page" @endif>
                             <i class="bi bi-tags"></i>
                             Kategori Aduan
                         </a>
 
-                        <span class="nav-link disabled" aria-disabled="true">
+                        <a href="{{ route('admin.complaints.index') }}" @class(['nav-link', 'active' => request()->routeIs('admin.complaints.*')]) @if (request()->routeIs('admin.complaints.*')) aria-current="page" @endif>
                             <i class="bi bi-chat-left-text"></i>
                             Pengurusan Aduan
-                            <span class="badge rounded-pill text-bg-secondary ms-auto fw-normal">Akan datang</span>
-                        </span>
+                        </a>
                     </nav>
 
                     <form method="POST" action="{{ route('admin.logout') }}" class="mt-auto pt-3 border-top border-light border-opacity-25">
@@ -173,5 +171,14 @@
         integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
         crossorigin="anonymous"
     ></script>
+    <script>
+        document.querySelectorAll('form[data-confirm-message]').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                if (! window.confirm(form.dataset.confirmMessage)) {
+                    event.preventDefault();
+                }
+            });
+        });
+    </script>
 </body>
 </html>

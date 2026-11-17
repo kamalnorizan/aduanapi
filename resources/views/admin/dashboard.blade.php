@@ -58,16 +58,13 @@
                     </thead>
                     <tbody>
                         @foreach ($latestComplaints as $complaint)
-                            @php($complaintStatus = \App\ComplaintStatus::tryFrom($complaint->status))
                             <tr>
-                                <td class="ps-3">{{ $complaint->title }}</td>
+                                <td class="ps-3">
+                                    <a href="{{ route('admin.complaints.show', $complaint) }}" class="text-decoration-none">{{ $complaint->title }}</a>
+                                </td>
                                 <td>{{ $complaint->user?->name ?? '—' }}</td>
                                 <td>{{ $complaint->category?->name ?? '—' }}</td>
-                                <td>
-                                    <span class="badge {{ $complaintStatus?->badgeClass() ?? 'text-bg-secondary' }}">
-                                        {{ $complaintStatus?->label() ?? $complaint->status }}
-                                    </span>
-                                </td>
+                                <td>@include('admin.complaints.partials.status-badge', ['status' => $complaint->status])</td>
                                 <td class="pe-3 text-nowrap text-body-secondary">{{ $complaint->created_at->format('d/m/Y H:i') }}</td>
                             </tr>
                         @endforeach
