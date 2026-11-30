@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\ComplaintImageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\TestController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +19,7 @@ Route::get('/home', function () {
     return view('welcome');
 });
 
+Route::get('/test', [TestController::class, 'index']);
 Route::get('/', [HomeController::class, 'index']);
 
 Route::prefix('admin')->name('admin.')->group(function () {
