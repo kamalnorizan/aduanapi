@@ -75,11 +75,7 @@ class ComplaintController extends Controller
         $complaint = DB::transaction(function () use ($request): Complaint {
             $complaint = Complaint::create($request->safe()->except('images'));
 
-            foreach ($request->validated('images') ?? [] as $image) {
-                $complaint->images()->create([
-                    'image_path' => $image->store("complaints/{$complaint->id}", ComplaintImageController::Disk),
-                ]);
-            }
+            $complaint->attachImages($request->validated('images') ?? []);
 
             return $complaint;
         });

@@ -1,0 +1,364 @@
+{
+    "info": {
+        "name": "e-Aduan API v1",
+        "description": "REST API e-Aduan untuk aplikasi Flutter.\n\nCara guna:\n1. Tetapkan pemboleh ubah `base_url` jika pelayan anda bukan http://myapi.test.\n2. Isi pemboleh ubah `email` dan `password`, kemudian jalankan **Auth > Login** (atau terus jalankan **Register** untuk akaun baharu). Token disimpan secara automatik dalam pemboleh ubah `token` dan dipakai oleh semua permintaan lain.\n3. Jalankan **Kategori > Senarai Kategori** untuk mengisi `category_uuid`.\n4. Jalankan **Aduan > Hantar Aduan** untuk mengisi `complaint_uuid`.\n\nSemua rekod dikenal pasti dengan `uuid`. Kod ralat: 401 tanpa token, 403 aduan bukan lagi `new`, 404 aduan orang lain, 422 validation, 429 had kadar.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            { "key": "token", "value": "{{token}}", "type": "string" }
+        ]
+    },
+    "variable": [
+        { "key": "base_url", "value": "http://myapi.test" },
+        { "key": "email", "value": "user@example.com" },
+        { "key": "password", "value": "" },
+        { "key": "token", "value": "" },
+        { "key": "category_uuid", "value": "" },
+        { "key": "complaint_uuid", "value": "" },
+        { "key": "image_uuid", "value": "" },
+        { "key": "image_url", "value": "" }
+    ],
+    "item": [
+        {
+            "name": "Auth",
+            "item": [
+                {
+                    "name": "Register",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                                    "const body = pm.response.json();",
+                                    "if (body.token) { pm.collectionVariables.set('token', body.token); }"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": { "type": "noauth" },
+                        "method": "POST",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Ahmad Faiz\",\n    \"email\": \"ahmad{{$randomInt}}@example.com\",\n    \"password\": \"rahsia-baharu-123\",\n    \"password_confirmation\": \"rahsia-baharu-123\",\n    \"device_name\": \"Postman\"\n}",
+                            "options": { "raw": { "language": "json" } }
+                        },
+                        "url": "{{base_url}}/api/v1/register",
+                        "description": "Daftar akaun baharu. Role sentiasa `user`. `device_name` adalah pilihan. Had: 5 permintaan seminit bagi setiap emel + IP."
+                    }
+                },
+                {
+                    "name": "Login",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                                    "const body = pm.response.json();",
+                                    "if (body.token) { pm.collectionVariables.set('token', body.token); }"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": { "type": "noauth" },
+                        "method": "POST",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\",\n    \"device_name\": \"Postman\"\n}",
+                            "options": { "raw": { "language": "json" } }
+                        },
+                        "url": "{{base_url}}/api/v1/login",
+                        "description": "Login untuk role `user` atau `admin`. Kelayakan salah memulangkan 422 dengan ralat pada `email`. Had: 5 permintaan seminit bagi setiap emel + IP (429 selepas itu)."
+                    }
+                },
+                {
+                    "name": "Profil Saya",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "url": "{{base_url}}/api/v1/me",
+                        "description": "Profil pengguna yang memiliki token."
+                    }
+                },
+                {
+                    "name": "Logout",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 204', () => pm.response.to.have.status(204));",
+                                    "pm.collectionVariables.set('token', '');"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "url": "{{base_url}}/api/v1/logout",
+                        "description": "Membatalkan token yang sedang digunakan sahaja. Memulangkan 204 tanpa kandungan."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Kategori",
+            "item": [
+                {
+                    "name": "Senarai Kategori",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                                    "const categories = pm.response.json().data || [];",
+                                    "if (categories.length) { pm.collectionVariables.set('category_uuid', categories[0].uuid); }"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "url": "{{base_url}}/api/v1/categories",
+                        "description": "Semua kategori aktif, disusun mengikut nama. `uuid` kategori pertama disimpan dalam `category_uuid`."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Aduan",
+            "item": [
+                {
+                    "name": "Senarai Aduan Saya",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/complaints?page=1&per_page=10",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "complaints"],
+                            "query": [
+                                { "key": "page", "value": "1" },
+                                { "key": "per_page", "value": "10", "description": "Default 10, maksimum 50" },
+                                { "key": "status", "value": "new", "description": "new, in_progress atau resolved", "disabled": true },
+                                { "key": "category", "value": "{{category_uuid}}", "description": "UUID kategori", "disabled": true },
+                                { "key": "search", "value": "lampu", "description": "Carian separa pada tajuk", "disabled": true }
+                            ]
+                        },
+                        "description": "Aduan milik pengguna semasa sahaja, terkini dahulu. Aktifkan parameter `status`, `category` atau `search` untuk menapis."
+                    }
+                },
+                {
+                    "name": "Hantar Aduan",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                                    "const complaint = pm.response.json().data;",
+                                    "if (complaint) { pm.collectionVariables.set('complaint_uuid', complaint.uuid); }"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"category_uuid\": \"{{category_uuid}}\",\n    \"title\": \"Lampu jalan tidak menyala\",\n    \"description\": \"Lampu jalan di hadapan rumah sudah seminggu tidak menyala.\",\n    \"location\": \"Jalan Mawar 3\"\n}",
+                            "options": { "raw": { "language": "json" } }
+                        },
+                        "url": "{{base_url}}/api/v1/complaints",
+                        "description": "Aduan baharu tanpa gambar. Pengadu ialah pemilik token dan status sentiasa bermula `new`. `location` adalah pilihan."
+                    }
+                },
+                {
+                    "name": "Hantar Aduan Bersama Gambar",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                                    "const complaint = pm.response.json().data;",
+                                    "if (complaint) {",
+                                    "    pm.collectionVariables.set('complaint_uuid', complaint.uuid);",
+                                    "    if (complaint.images && complaint.images.length) {",
+                                    "        pm.collectionVariables.set('image_uuid', complaint.images[0].uuid);",
+                                    "        pm.collectionVariables.set('image_url', complaint.images[0].url);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                { "key": "category_uuid", "value": "{{category_uuid}}", "type": "text" },
+                                { "key": "title", "value": "Jalan berlubang", "type": "text" },
+                                { "key": "description", "value": "Lubang besar di tengah jalan berhampiran simpang.", "type": "text" },
+                                { "key": "location", "value": "Jalan Kenanga 5", "type": "text" },
+                                { "key": "images[]", "type": "file", "src": [], "description": "Pilih fail JPG, PNG atau WebP (maksimum 2 MB)" },
+                                { "key": "images[]", "type": "file", "src": [], "description": "Gambar kedua (pilihan). Maksimum 3 gambar." }
+                            ]
+                        },
+                        "url": "{{base_url}}/api/v1/complaints",
+                        "description": "Aduan baharu bersama gambar dalam satu permintaan multipart. Pilih fail pada medan `images[]` sebelum menghantar. Jika satu gambar tidak sah, keseluruhan aduan ditolak (422)."
+                    }
+                },
+                {
+                    "name": "Butiran Aduan",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                                    "const complaint = pm.response.json().data;",
+                                    "if (complaint && complaint.images && complaint.images.length) {",
+                                    "    pm.collectionVariables.set('image_uuid', complaint.images[0].uuid);",
+                                    "    pm.collectionVariables.set('image_url', complaint.images[0].url);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "url": "{{base_url}}/api/v1/complaints/{{complaint_uuid}}",
+                        "description": "Butiran aduan dengan kategori, gambar dan respons. Setiap gambar mempunyai `url` bertandatangan yang sah 30 minit. Aduan orang lain memulangkan 404."
+                    }
+                },
+                {
+                    "name": "Kemaskini Aduan",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"title\": \"Lampu jalan tidak menyala sejak minggu lepas\",\n    \"location\": \"Jalan Mawar 3, berhampiran surau\"\n}",
+                            "options": { "raw": { "language": "json" } }
+                        },
+                        "url": "{{base_url}}/api/v1/complaints/{{complaint_uuid}}",
+                        "description": "Hantar hanya medan yang berubah: `category_uuid`, `title`, `description`, `location`. Dibenarkan semasa status `new` sahaja; selepas itu 403. Status tidak boleh ditukar melalui API."
+                    }
+                },
+                {
+                    "name": "Padam Aduan",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "url": "{{base_url}}/api/v1/complaints/{{complaint_uuid}}",
+                        "description": "Soft delete aduan sendiri. Dibenarkan semasa status `new` sahaja; selepas itu 403. Memulangkan 204 tanpa kandungan."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Gambar Aduan",
+            "item": [
+                {
+                    "name": "Tambah Gambar",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                                    "const images = pm.response.json().data || [];",
+                                    "if (images.length) {",
+                                    "    const latest = images[images.length - 1];",
+                                    "    pm.collectionVariables.set('image_uuid', latest.uuid);",
+                                    "    pm.collectionVariables.set('image_url', latest.url);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                { "key": "images[]", "type": "file", "src": [], "description": "JPG, PNG atau WebP, maksimum 2 MB" }
+                            ]
+                        },
+                        "url": "{{base_url}}/api/v1/complaints/{{complaint_uuid}}/images",
+                        "description": "Tambah 1 hingga 3 gambar pada aduan sendiri yang masih `new`. Memulangkan semua gambar aduan itu."
+                    }
+                },
+                {
+                    "name": "Papar Gambar (URL Bertandatangan)",
+                    "request": {
+                        "auth": { "type": "noauth" },
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{image_url}}",
+                        "description": "Memuatkan gambar melalui `url` yang dipulangkan oleh API. Tidak memerlukan token. URL sah 30 minit; selepas itu 403 dan URL baharu perlu diambil daripada Butiran Aduan."
+                    }
+                },
+                {
+                    "name": "Padam Gambar",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "url": "{{base_url}}/api/v1/complaints/{{complaint_uuid}}/images/{{image_uuid}}",
+                        "description": "Soft delete satu gambar pada aduan sendiri yang masih `new`. Memulangkan 204 tanpa kandungan."
+                    }
+                }
+            ]
+        }
+    ]
+}

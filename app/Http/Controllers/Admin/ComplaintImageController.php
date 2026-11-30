@@ -13,20 +13,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class ComplaintImageController extends Controller
 {
     /**
-     * The private disk that holds complaint images. Its files are only reachable through this controller.
-     */
-    public const string Disk = 'local';
-
-    /**
      * Store the uploaded images for a complaint.
      */
     public function store(StoreComplaintImageRequest $request, Complaint $complaint): RedirectResponse
     {
-        foreach ($request->validated('images') as $image) {
-            $complaint->images()->create([
-                'image_path' => $image->store("complaints/{$complaint->id}", self::Disk),
-            ]);
-        }
+        $complaint->attachImages($request->validated('images'));
 
         return redirect()
             ->route('admin.complaints.show', $complaint)
@@ -40,9 +31,9 @@ class ComplaintImageController extends Controller
      */
     public function show(Complaint $complaint, ComplaintImage $image): StreamedResponse
     {
-        abort_unless(Storage::disk(self::Disk)->exists($image->image_path), 404);
+        abort_unless(Storage::disk(ComplaintImage::Disk)->exists($image->image_path), 404);
 
-        return Storage::disk(self::Disk)->response($image->image_path, headers: [
+        return Storage::disk(ComplaintImage::Disk)->response($image->image_path, headers: [
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, max-age=3600',
         ]);

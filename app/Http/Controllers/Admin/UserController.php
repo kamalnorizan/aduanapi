@@ -188,7 +188,7 @@ class UserController extends Controller
     }
 
     /**
-     * Invalidate a user's "remember me" cookie and their stored sessions.
+     * Invalidate a user's "remember me" cookie, API tokens and stored sessions.
      *
      * A soft deleted user is already refused on their next request because the
      * session guard cannot retrieve them. Removing the sessions as well stops an
@@ -197,6 +197,7 @@ class UserController extends Controller
     private function endSessions(User $user, ?string $exceptSessionId = null): void
     {
         $user->forceFill(['remember_token' => Str::random(60)])->save();
+        $user->tokens()->delete();
 
         if (config('session.driver') !== 'database') {
             return;

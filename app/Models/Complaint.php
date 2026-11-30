@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Http\UploadedFile;
 
 #[Fillable(['user_id', 'category_id', 'title', 'description', 'location', 'status'])]
 class Complaint extends Model
@@ -73,5 +74,19 @@ class Complaint extends Model
     public function images(): HasMany
     {
         return $this->hasMany(ComplaintImage::class);
+    }
+
+    /**
+     * Store uploaded images on the private disk and attach them to the complaint.
+     *
+     * @param  array<int, UploadedFile>  $images
+     */
+    public function attachImages(array $images): void
+    {
+        foreach ($images as $image) {
+            $this->images()->create([
+                'image_path' => $image->store("complaints/{$this->id}", ComplaintImage::Disk),
+            ]);
+        }
     }
 }

@@ -17,6 +17,11 @@ class ComplaintImage extends Model
     use HasFactory, HasUuids, SoftDeletes;
 
     /**
+     * The private disk that holds complaint images. Its files are never publicly reachable.
+     */
+    public const string Disk = 'local';
+
+    /**
      * Get the columns that should receive a generated UUID. The primary key stays an auto-incrementing integer.
      *
      * @return list<string>
