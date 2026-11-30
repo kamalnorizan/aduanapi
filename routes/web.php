@@ -7,7 +7,12 @@ use App\Http\Controllers\Admin\ComplaintImageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\HomeController;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+
+DB::listen(function ($event) {
+    dump($event->sql);
+});
 
 Route::get('/home', function () {
     return view('welcome');
