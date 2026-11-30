@@ -14,6 +14,14 @@ class TestController extends Controller
      */
     public function index(): View
     {
+        $categoriesEloquent = Category::limit(5)->get();
+
+        $categoriesQB = DB::table('categories')
+            ->limit(5)
+            ->get();
+
+        dump(json_encode($categoriesEloquent));
+        dump(json_encode($categoriesQB));
 
         $categories = Category::with('complaints.responses')
             ->get();
@@ -36,6 +44,9 @@ class TestController extends Controller
                 'complaints.title as complaint_title',
                 'complaint_responses.message as response_message',
             ]);
+
+        dump($categories);
+        dd($complaintRows);
 
         return view('test.index', compact('complaintRows'));
     }
