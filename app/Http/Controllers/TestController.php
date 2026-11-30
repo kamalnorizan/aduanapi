@@ -14,13 +14,15 @@ class TestController extends Controller
      */
     public function index(): View
     {
-        $categoriesEloquent = Category::limit(5)->get();
+        $categoriesEloquent = Category::withCount('complaints')
+
+            ->get();
 
         $categoriesQB = DB::table('categories')
             ->limit(5)
             ->get();
 
-        dump(json_encode($categoriesEloquent));
+        dd($categoriesEloquent);
         dump(json_encode($categoriesQB));
 
         $categories = Category::with('complaints.responses')
